@@ -22,6 +22,7 @@ namespace Notiflex.VR
         public Activity InferredActivity => CameraMode?automaticDwell.Current:dwell.Current;
         public PlacementResult SelectedPlacement => current;
         readonly SpatialEvaluator evaluator=new SpatialEvaluator();
+        readonly TemporalPlacementGate placementGate=new TemporalPlacementGate();
         ContextDwell dwell=new ContextDwell();
         readonly AutomaticContextDwell automaticDwell=new AutomaticContextDwell();
         EnvironmentBindings environment;
@@ -51,7 +52,7 @@ namespace Notiflex.VR
         Vector3 requestHeadPosition;
         string[] pages= {"Your next update is ready."};
         int page;
-        float lastHandAction=-10;
+        float lastHandAction=-10,lastPlacementEvaluationMs;
         int lastObservation=-1;
         bool rightStick;
         bool scheduledDemo,audioDiagnostic;
@@ -121,7 +122,7 @@ namespace Notiflex.VR
         void BindEnvironment()
         {
             environment=FindFirstObjectByType<EnvironmentBindings>();regions=new List<ProtectedRegion>(FindObjectsByType<ProtectedRegion>(FindObjectsSortMode.None));
-            active=false;expanded=false;current=null;dwell=new ContextDwell();automaticDwell.Reset();lastDecision="";view.Hide();
+            active=false;expanded=false;current=null;placementGate.Reset();dwell=new ContextDwell();automaticDwell.Reset();lastDecision="";view.Hide();
             if(environment!=null && OnDevice)
             {
                 manager.isInsightPassthroughEnabled=environment.passthrough;passthrough.enabled=environment.passthrough;
@@ -140,7 +141,7 @@ namespace Notiflex.VR
             if(notification==null||string.IsNullOrWhiteSpace(notification.body)||notification.body.Length>600)throw new ArgumentException("Notification body must contain 1–600 characters");
             if((int)notification.priority<0||(int)notification.priority>2)throw new ArgumentException("Invalid priority");
             request=notification;priority=notification.priority;
-            pages=NotificationText.Pages(request.body);page=0;requestHeadPosition=Head.transform.position;liveSpatial?.BeginRequest();
+            placementGate.Reset();pages=NotificationText.Pages(request.body);page=0;requestHeadPosition=Head.transform.position;liveSpatial?.BeginRequest();
             requestId++;requestAt=Time.unscaledTime;expiry=requestAt+16;active=true;expanded=false;lastDecision="";Tick(true);Record("notification");
         }
         void ReadLaunchRequest()
@@ -152,7 +153,7 @@ namespace Notiflex.VR
             if(string.IsNullOrWhiteSpace(json))return;
             try{Send(JsonUtility.FromJson<NotificationRequest>(json));}catch(Exception error){Debug.LogWarning("NOTIFLEX_REQUEST rejected: "+error.Message);}
         }
-        public void Read() { if(active){if(expanded&&page+1<pages.Length)page++;expanded=true;expiry=Time.unscaledTime+Mathf.Max(16,SocialRiskModel.Exposure(request.Words,Channel.Visual));Tick(true);Record("read_requested");} }
+        public void Read() { if(active){if(expanded&&page+1<pages.Length)page++;expanded=true;expiry=Time.unscaledTime+Mathf.Max(16,SocialRiskModel.Exposure(request.Words,Channel.Visual));Tick(false,true);Record("read_requested");} }
         public void Dismiss() { Record("acknowledged");active=false;view.Hide(); }
         void Update()
         {
@@ -197,7 +198,7 @@ namespace Notiflex.VR
         void CycleActivity(){if(CameraMode)SetAutomatic(false);suppliedActivity=(Activity)(((int)suppliedActivity+1)%4);lastDecision="";}
         void SetAutomatic(bool value)
         {
-            automaticMode=value;dwell=new ContextDwell();automaticDwell.Reset();lastDecision="";
+            automaticMode=value;placementGate.Reset();dwell=new ContextDwell();automaticDwell.Reset();lastDecision="";
             cameraSensor?.SetCapture(CameraMode);
             Debug.Log("NOTIFLEX_MODE "+(CameraMode?"automatic_camera":"manual_or_simulation"));
         }
@@ -268,8 +269,9 @@ namespace Notiflex.VR
                 conversation=suppliedActivity==Activity.Conversation&&environment.partner!=null,handsBusy=suppliedActivity==Activity.Physical,
                 movement=suppliedActivity==Activity.Physical?.65f:.04f,workload=suppliedActivity==Activity.Unknown?.1f:.8f,audioEnabled=audioEnabled,speaking=userSpeaking};
         }
-        void Tick(bool immediate)
+        void Tick(bool immediate,bool preservePlacement=false)
         {
+            var evaluationWatch=System.Diagnostics.Stopwatch.StartNew();
             ContextSnapshot c=Snapshot();
             Activity proposed=PlacementPolicy.Infer(c);
             bool changed=CameraMode?automaticDwell.Update(proposed,Time.unscaledTime,c.poseValid&&cameraSensor.HasObservation):dwell.Update(proposed,Time.unscaledTime);
@@ -283,19 +285,23 @@ namespace Notiflex.VR
                 CameraMode&&cameraSensor.HasObservation?cameraSensor.Regions:null,
                 CameraMode&&cameraSensor.HasObservation&&cameraSensor.Estimate.partnerTrackId>=0?(Vector3?)cameraSensor.Estimate.partnerDirection:null,
                 liveCandidates,CameraMode?liveSpatial:null,referentPosition);
+            if(CameraMode)placementGate.Apply(evaluator.Results,Time.unscaledTime);
             var best=PlacementPolicy.Best(evaluator.Results);
             var incumbent=current==null?null:evaluator.Results.Find(r=>r.id==current.id);
             bool replace=immediate||lastDecision==""||incumbent==null||!incumbent.eligible||best==null||
                 (best.id!=incumbent.id&&Time.unscaledTime-lastPlacement>=1&&incumbent.total-best.total>.04f);
+            if(preservePlacement&&incumbent!=null&&incumbent.eligible)replace=false;
             if(replace){current=best;lastPlacement=Time.unscaledTime;}else current=incumbent;
             channel=PlacementPolicy.Delivery(c,priority,current!=null);
+            if(CameraMode&&current==null&&placementGate.HasGeometricCandidate&&c.activity!=Activity.Physical)channel=Channel.Deferred;
             if(expanded&&current!=null&&c.poseValid&&c.age<=PlacementPolicy.MaxContextAge)channel=Channel.Visual;
+            lastPlacementEvaluationMs=(float)evaluationWatch.Elapsed.TotalMilliseconds;
             string sig=c.activity+"/"+priority+"/"+channel+"/"+(current==null?"none":current.id);
             if(sig!=lastDecision){lastDecision=sig;Record("decision");}
             if(active&&channel==Channel.SpatialAudio&&audioGate.TryConsume(requestId))PlayChime();
             if(CameraMode&&cameraSensor.FrameSequence!=lastObservation)
             {lastObservation=cameraSensor.FrameSequence;Record("camera_observation");}
-            if(active && current!=null && (channel==Channel.Visual||channel==Channel.Peripheral))view.Present(current.position,current.rotation,channel,priority,Message,PlacementPolicy.PresentationScale(current.distance),request.title);
+            if(active && current!=null && (channel==Channel.Visual||channel==Channel.Peripheral))view.Present(current.position,current.rotation,channel,priority,Message,current.presentationScale,request.title);
             else view.Hide();
         }
         void ResolveSpatial(ContextSnapshot context)
@@ -322,6 +328,7 @@ namespace Notiflex.VR
                 var partner=liveSpatial.Tracker.Tracks.Find(t=>t.id==id&&t.Grounded(now));
                 if(partner!=null)SpatialCandidateBuilder.Around(liveCandidates,"Partner",partner.Position(now),requestHeadPosition,id.ToString(),Mathf.Sqrt(partner.filter.PredictedVariance(now)),"tracked_partner_proximal");
             }
+            liveSpatial.AddDepthFittedCandidates(liveCandidates,evaluator.PanelSize);
             liveSpatial.AddSurfaceCandidates(liveCandidates,evaluator.PanelSize);
         }
         void PlayChime()
@@ -341,7 +348,7 @@ namespace Notiflex.VR
             public bool audioAllowed,handsBusy;public float movement;
             public string notificationId,notificationSource,referentState,roomStatus,depthStatus,speechStatus,interactionEvidence,socialProfile;
             public bool demonstration,participantFitted,partnerMetric;
-            public float vadElapsedMs,speakerElapsedMs,maxSpeechScheduleSliceMs;public int droppedAudioBlocks;
+            public float vadElapsedMs,speakerElapsedMs,maxSpeechScheduleSliceMs,placementEvaluationMs;public int droppedAudioBlocks;
             public int referentTrack,anonymousSpeakers,turnSwitches;public float referentSigma,voiceProbability,speechRatio,interactionSupport,presentationSeconds,presentationSocial;
         }
         void Record(string type)
@@ -349,6 +356,7 @@ namespace Notiflex.VR
             if(environment==null||logPath==null)return;
             var r=new EventRecord {utc=DateTime.UtcNow.ToString("o"),eventType=type,environment=environment.environmentName,inputSource=CameraMode?"local_camera_hands_room_depth_and_optional_speech":environment.passthrough?"tracked_head_with_manual_annotations_and_supplied_activity":"simulation_ground_truth",
                 context=InferredActivity.ToString(),priority=priority.ToString(),channel=channel.ToString(),selected=current==null?"none":current.id,request=requestId,poseValid=Snapshot().poseValid,candidates=evaluator.Results};
+            r.placementEvaluationMs=lastPlacementEvaluationMs;
             r.notificationId=request.id;r.notificationSource=request.source;r.demonstration=request.demonstration;r.referentState=referentStatus;r.referentTrack=referentTrack;r.referentSigma=referentSigma;
             r.socialProfile=SocialRiskModel.Profile.id;r.participantFitted=SocialRiskModel.Profile.HasParticipantFit;
             r.presentationSeconds=SocialRiskModel.Exposure(request.Words,channel)/(channel==Channel.Visual&&current!=null?Mathf.Max(.6f,current.viewIncidence):1);

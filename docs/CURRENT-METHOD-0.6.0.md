@@ -1,6 +1,6 @@
 # Notiflex 0.6.0: implemented method and exact operating rules
 
-This is the current method specification. It supersedes conflicting descriptions in the original Word manual and 0.3–0.5 documents, which remain historical records. The new software paths are implemented and tested offline; **new 0.6.0 sensor behavior and performance await Quest testing**. Earlier headset trials apply only to their recorded versions. No calibrated social probability or established research novelty is claimed.
+This is the base 0.6.0 method specification. Read it together with the [0.6.1 amendment](METHOD-AMENDMENT-0.6.1.md), which updates interaction support, depth-fitted view positions and temporal visual eligibility. It supersedes conflicting descriptions in the original Word manual and 0.3–0.5 documents, which remain historical records. Device observations are recorded separately in the [0.6.0 trial record](HARDWARE-TEST-0.6.0.md). No calibrated social probability or established research novelty is claimed.
 
 ## Pipeline and evidence
 

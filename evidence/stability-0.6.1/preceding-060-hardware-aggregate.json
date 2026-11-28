@@ -1,0 +1,88 @@
+{
+  "version": "0.6.0",
+  "deviceFamily": "Quest 3S",
+  "dateLocal": "2026-11-27",
+  "kind": "bounded operator-assisted trial; no raw spatial or audio data",
+  "sessions": {
+    "startup_and_desk": {
+      "cameraObservations": 284,
+      "settledContextObservations": {
+        "Unknown": 249,
+        "Focus": 32,
+        "Physical": 3
+      },
+      "proposedContextObservations": {
+        "Unknown": 239,
+        "Focus": 42,
+        "Physical": 3
+      },
+      "readRequests": 1,
+      "audioRequests": {
+        "Unknown": 2
+      },
+      "maxAnonymousSpeakers": 0,
+      "maxTurnSwitches": 0,
+      "maxInteractionSupport": 0.0,
+      "metricPartnerObservations": 8,
+      "maxTrackedBareHands": 2
+    },
+    "hands_reading": {
+      "cameraObservations": 118,
+      "settledContextObservations": {
+        "Unknown": 117,
+        "Physical": 1
+      },
+      "proposedContextObservations": {
+        "Unknown": 111,
+        "Focus": 6,
+        "Physical": 1
+      },
+      "readRequests": 4,
+      "audioRequests": {
+        "Unknown": 6
+      },
+      "maxAnonymousSpeakers": 0,
+      "maxTurnSwitches": 0,
+      "maxInteractionSupport": 0.0,
+      "metricPartnerObservations": 0,
+      "maxTrackedBareHands": 2
+    },
+    "physical_task": {
+      "cameraObservations": 76,
+      "settledContextObservations": {
+        "Unknown": 52,
+        "Physical": 24
+      },
+      "proposedContextObservations": {
+        "Unknown": 52,
+        "Physical": 24
+      },
+      "readRequests": 0,
+      "audioRequests": {
+        "Unknown": 5
+      },
+      "maxAnonymousSpeakers": 0,
+      "maxTurnSwitches": 0,
+      "maxInteractionSupport": 0.0,
+      "metricPartnerObservations": 0,
+      "maxTrackedBareHands": 2
+    },
+    "conversation": {
+      "cameraObservations": 81,
+      "settledContextObservations": {
+        "Unknown": 81
+      },
+      "proposedContextObservations": {
+        "Unknown": 80,
+        "Focus": 1
+      },
+      "readRequests": 0,
+      "audioRequests": {},
+      "maxAnonymousSpeakers": 1,
+      "maxTurnSwitches": 0,
+      "maxInteractionSupport": 0.5349645018577576,
+      "metricPartnerObservations": 63,
+      "maxTrackedBareHands": 2
+    }
+  }
+}

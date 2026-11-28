@@ -36,10 +36,10 @@ namespace Notiflex.VR
                 Add("Partner right",partner.position+h.right*.6f+h.up*.35f-(partner.position-h.position).normalized*.35f,head,partner,regions,context,priority,words);
             }
             if(spatialCandidates!=null)foreach(var candidate in spatialCandidates)
-                Add(candidate.id,candidate.position,head,partner,regions,context,priority,words,candidate.rotation,candidate.source,candidate.anchorId,candidate.uncertainty);
+                Add(candidate.id,candidate.position,head,partner,regions,context,priority,words,candidate.rotation,candidate.source,candidate.anchorId,candidate.uncertainty,candidate.presentationScale!=0?(float?)candidate.presentationScale:null);
         }
         void Add(string id,Vector3 position,Camera head,Transform partner,IList<ProtectedRegion> regions,ContextSnapshot context,Priority priority,int words,
-            Quaternion? rotation=null,string source="head_relative",string anchorId=null,float uncertainty=0)
+            Quaternion? rotation=null,string source="head_relative",string anchorId=null,float uncertainty=0,float? scaleOverride=null)
         {
             Transform h=head.transform;
             Vector3 direction=position-h.position;
@@ -52,7 +52,8 @@ namespace Notiflex.VR
             if(!context.poseValid || !PlacementPolicy.Finite(context.age) || context.age<0 || context.age>PlacementPolicy.MaxContextAge) PlacementPolicy.Reject(r,"invalid_or_stale_pose");
             else if(r.distance<PlacementPolicy.MinDistance || r.distance>PlacementPolicy.MaxDistance) PlacementPolicy.Reject(r,"reading_distance");
             else if(priority==Priority.Urgent && r.headAngle>PlacementPolicy.UrgentAngle) PlacementPolicy.Reject(r,"urgent_noticeability");
-            float scale=PlacementPolicy.PresentationScale(r.distance);
+            float scale=scaleOverride??PlacementPolicy.PresentationScale(r.distance);r.presentationScale=scale;
+            if(!PlacementPolicy.Finite(scale)||scale<=0){PlacementPolicy.Reject(r,"invalid_presentation_scale");r.total=1;return;}
             r.viewIncidence=Mathf.Abs(Vector3.Dot(r.rotation*Vector3.forward,direction.normalized));
             if(r.viewIncidence<.57f)PlacementPolicy.Reject(r,"oblique_text");
             Vector3 right=r.rotation*Vector3.right*PanelSize.x*scale/2,up=r.rotation*Vector3.up*PanelSize.y*scale/2;
@@ -108,7 +109,7 @@ namespace Notiflex.VR
                 if(liveEnvironment.Occluded(h.position,corners,out string provenance))PlacementPolicy.Reject(r,"live_depth_occlusion");
                 r.geometryStatus=provenance;
             }
-            PlacementPolicy.Score(r,context,priority,words);
+            PlacementPolicy.Score(r,context,priority,words);r.geometricallyEligible=r.eligible;
         }
         public static bool Project(Camera camera,Vector3[] corners,out Rect rect)
         {

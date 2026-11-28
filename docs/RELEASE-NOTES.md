@@ -1,4 +1,12 @@
+# Notiflex VR 0.6.1 — placement stability and conversation support
+
+Adds four optional depth-fitted head-relative candidates, preserving reference angular size and all existing person/geometry constraints. Visual eligibility requires 0.35 seconds of continuous clearance; rejection remains immediate. Fitted distance contracts immediately and expands at most 0.15 m/s; mapped-plane stand-off increases to 0.15 m. Reading retains a still-eligible placement. Speech/person fusion uses a fuzzy minimum rather than multiplying uncalibrated scores below the Conversation threshold.
+
+All 20 Unity MCP EditMode groups pass. The ARM64 Android build succeeded with zero errors and 51 recorded warnings, including external SDK/API and shader warnings. Version 0.6.1/code 7, signature, unchanged model payloads, permissions and upgrade installation on Quest 3S are verified. In the bounded Quest retest, the operator reported steady small cues and no chime; mapped-plane and depth-fitted placements were observed. Conversation was briefly proposed but did not settle, and two-speaker separation was not demonstrated. The operator canceled the further repeat. See [hardware results](HARDWARE-TEST-0.6.1.md). See [method changes](METHOD-AMENDMENT-0.6.1.md), [retest procedure](QUEST-ACCEPTANCE-0.6.1.md), and `evidence/stability-0.6.1`.
+
 # Notiflex VR 0.6.0 — paper-coverage prerelease; device acceptance pending
+
+**Hardware update, 27 November 2026:** a partial Quest 3S trial confirmed real room/depth acquisition and operator-reported hand pointing/pinch reading. Conversation did not settle and cues flickered; see [the bounded trial record](HARDWARE-TEST-0.6.0.md) and [0.6.1 method amendment](METHOD-AMENDMENT-0.6.1.md). The release-time statement below remains historical.
 
 Implements real saved-room geometry and live depth queries, depth-supported Kalman object tracks with Hungarian association, producer-specified notification referents, scene-plane and task/partner-proximal placements, local permission-gated speech activity and anonymous speaker-turn evidence. Adds presentation-specific social exposure, a future participant-calibration workflow, point-and-pinch reading/pagination and one chime per request. Generic notifications do not invent object referents. No cloud AI, eye tracking, raw recording storage or named speaker identity is added.
 

@@ -24,7 +24,8 @@ namespace Notiflex.VR
         public Quaternion rotation;
         public string source,anchorId,geometryStatus;
         public bool hasReferent;
-        public float referentAngle,uncertainty,expectedReadSeconds,viewIncidence;
+        public float referentAngle,uncertainty,expectedReadSeconds,viewIncidence,presentationScale,stableFor;
+        public bool geometricallyEligible;
         public float interruption, occlusion, social, total, headAngle, partnerAngle, distance, faceCoverage, hazardCoverage;
         public bool eligible;
     }

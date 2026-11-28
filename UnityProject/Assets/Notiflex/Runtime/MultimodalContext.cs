@@ -44,7 +44,9 @@ namespace Notiflex.VR
                 {
                     bool turnTaking=speech.anonymousSpeakers>=2&&speech.turnSwitches>=2;
                     float acoustic=turnTaking?.95f:.72f;
-                    float support=Mathf.Clamp01(best)*acoustic;
+                    // Fuzzy AND preserves the weaker qualified cue. Detector and VAD
+                    // scores are not calibrated independent probabilities to multiply.
+                    float support=Mathf.Min(Mathf.Clamp01(best),acoustic);
                     visual.interactionEvidence=turnTaking?"anonymous_turn_taking_with_visible_person":"speech_with_visible_person";
                     visual.interactionSupport=support;
                     if(support>=.55f)

@@ -13,7 +13,7 @@ namespace Notiflex.VR
         public string id,source,anchorId;
         public Vector3 position;
         public Quaternion rotation;
-        public float uncertainty;
+        public float uncertainty,presentationScale;
     }
     public static class SpatialCandidateBuilder
     {
@@ -42,6 +42,7 @@ namespace Notiflex.VR
         readonly List<GroundedObservation> grounded=new List<GroundedObservation>();
         readonly Dictionary<string,Vector2> surfaceCenters=new Dictionary<string,Vector2>();
         public readonly SpatialObjectTracker Tracker=new SpatialObjectTracker();
+        readonly DepthAwareViewCandidates viewCandidates=new DepthAwareViewCandidates();
         MRUK mruk;
         MRUKRoom room;
         EnvironmentRaycastManager depth;
@@ -52,7 +53,7 @@ namespace Notiflex.VR
         float nextRoomCheck;
         Vector3 lastSpacePosition;
         Quaternion lastSpaceRotation;
-        public void BeginRequest(){surfaceCenters.Clear();}
+        public void BeginRequest(){surfaceCenters.Clear();viewCandidates.Reset();}
         public void ReloadRoom(){roomAttempted=false;room=null;nextRoomCheck=0;}
         public void Initialize(Camera camera,Transform space){head=camera;trackingSpace=space;StartCoroutine(Setup());}
         public void SetSensing(bool value)
@@ -61,7 +62,7 @@ namespace Notiflex.VR
             if(depth!=null)depth.gameObject.SetActive(value);
             foreach(var go in geometry)if(go!=null)go.SetActive(value);
             if(mruk!=null)mruk.EnableWorldLock=value;
-            if(!value){Tracker.Clear();Status="inactive";}
+            if(!value){Tracker.Clear();viewCandidates.Reset();Status="inactive";}
         }
         IEnumerator Setup()
         {
@@ -174,6 +175,9 @@ namespace Notiflex.VR
             // foreground object with a majority of background-wall samples.
             return fused&&centerDistance>0&&Mathf.Abs(centerDistance-Vector3.Distance(position,d.origin))<=.15f+Mathf.Min(.1f,Mathf.Sqrt(variance));
         }
+        bool SamplePlacementDepth(Ray ray,float maximum,out Vector3 point)=>TryDepth(ray,maximum,out point,out _);
+        public void AddDepthFittedCandidates(List<PlacementCandidate> output,Vector2 panelSize)
+        {if(wanted&&depth!=null)viewCandidates.Add(head,panelSize,output,Time.unscaledTime,SamplePlacementDepth);}
         public void AddSurfaceCandidates(List<PlacementCandidate> output,Vector2 panelSize,int limit=4)
         {
             if(!wanted||room==null)return;
@@ -193,7 +197,7 @@ namespace Notiflex.VR
                 {
                     Vector2 c=center+offsets[i];
                     if(c.x-panelSize.x/2<r.xMin+.03f||c.x+panelSize.x/2>r.xMax-.03f||c.y-panelSize.y/2<r.yMin+.03f||c.y+panelSize.y/2>r.yMax-.03f)continue;
-                    Vector3 p=a.transform.TransformPoint(new Vector3(c.x,c.y,0))+normal*.08f;
+                    Vector3 p=a.transform.TransformPoint(new Vector3(c.x,c.y,0))+normal*.15f;
                     float distance=Vector3.Distance(head.transform.position,p);
                     if(distance<.8f||distance>3.5f||Vector3.Angle(head.transform.forward,p-head.transform.position)>50)continue;
                     Quaternion orientation=Quaternion.LookRotation(-normal,Vector3.up);

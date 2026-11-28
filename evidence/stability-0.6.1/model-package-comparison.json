@@ -1,0 +1,38 @@
+{
+  "note": "Serialized assets differ at the two MonoScript type-index fields after adding a runtime class. Model source files match 0.6.0 and the new build; all other serialized bytes match. All bundled model execution/reference tests passed in the 20-test suite.",
+  "models": {
+    "ContextDetector": {
+      "sha256": "cc25e14d60a90efeddaeedcc5a666c342345e722b281a3f6e73c692adb796b21",
+      "sourceAndBuildMatch060": true,
+      "packedAssetBytes": 2365820,
+      "packedAssetPresent": true,
+      "serializedAssetChangedOffsets": [
+        296,
+        2365764
+      ],
+      "allOtherSerializedBytesMatch060": true
+    },
+    "VoiceActivity": {
+      "sha256": "be643489e479c63b960b5889f80c5459874cc83bea37591e3dfe1827a1d269d7",
+      "sourceAndBuildMatch060": true,
+      "packedAssetBytes": 1247516,
+      "packedAssetPresent": true,
+      "serializedAssetChangedOffsets": [
+        296,
+        1247460
+      ],
+      "allOtherSerializedBytesMatch060": true
+    },
+    "SpeakerEmbedding": {
+      "sha256": "40e617ead288c7216b91310eb7365cf474a49b843b77d768849c4b7c643d1001",
+      "sourceAndBuildMatch060": true,
+      "packedAssetBytes": 26546028,
+      "packedAssetPresent": true,
+      "serializedAssetChangedOffsets": [
+        296,
+        26545972
+      ],
+      "allOtherSerializedBytesMatch060": true
+    }
+  }
+}

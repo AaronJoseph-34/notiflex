@@ -1,0 +1,33 @@
+{
+  "version": "0.6.1",
+  "deviceFamily": "Quest 3S",
+  "dateLocal": "2026-11-27",
+  "operatorResult": "Small cues stay steady; no chime",
+  "freshCameraObservations": 71,
+  "settledContexts": {
+    "Unknown": 68,
+    "Focus": 3
+  },
+  "proposedContexts": {
+    "Unknown": 62,
+    "Focus": 7,
+    "Conversation": 2
+  },
+  "selectedPlacementSources": {
+    "scene_anchor_plane": 57,
+    "depth_fitted_head_relative": 5,
+    "head_relative": 4
+  },
+  "audioPlayRequests": 0,
+  "readRequests": 0,
+  "maxAnonymousSpeakers": 1,
+  "maxTurnSwitches": 0,
+  "placementEvaluationMs": {
+    "sample": "camera-observation events only; excludes rendering and log serialization",
+    "median": 3.4730000495910645,
+    "max": 4.450200080871582
+  },
+  "conversationSettled": false,
+  "followup": "Centered-person repeat canceled by operator; no additional acceptance claim",
+  "rawData": "Retained locally outside public repository; no room IDs/coordinates/audio/embeddings included"
+}

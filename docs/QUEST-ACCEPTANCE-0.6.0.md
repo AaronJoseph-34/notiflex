@@ -1,6 +1,6 @@
 # Install and test 0.6.0 on Quest 3S
 
-**Status: new 0.6.0 hardware checks pending.** The user chose to finish the build and test the headset later. Successful 0.5.1 physical/audio trials remain recorded separately. Treat this as a prerelease research build.
+**Status: partial hardware trial completed on 27 November 2026.** Startup, real room/depth acquisition and operator-reported bare-hand reading worked. Conversation mode did not settle and visual cues flickered; 0.6.1 addresses those findings. See the [bounded hardware record](HARDWARE-TEST-0.6.0.md). The remaining checks below are pending; treat this as a prerelease research build.
 
 ## Install and launch
 

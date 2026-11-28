@@ -1,0 +1,11 @@
+{
+  "packageVersionCodeArm64": true,
+  "launchableGameActivity": true,
+  "signatureV2Verified": true,
+  "certificateMatches060": true,
+  "permissionsPresent": true,
+  "eyeTrackingPermissionAbsent": true,
+  "sourceModelFilesMatch060": true,
+  "allModelResourcesPresent": true,
+  "modelPayloadsMatchApartFromUnityTypeIndices": true
+}

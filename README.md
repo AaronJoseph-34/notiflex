@@ -4,9 +4,9 @@ A Unity application for studying context-aware XR notification placement. It inc
 
 The system scores eligible visual candidates for interruption, geometric/projected occlusion and social disengagement, selects a position, then separately chooses visual, peripheral, spatial-audio or deferred delivery. Head direction is an attention proxy; there is no eye tracking.
 
-Download the [0.6.0 prerelease APK](https://github.com/AaronJoseph-34/notiflex/releases/tag/v0.6.0). **0.6.0 adds implemented paths for local speech/person interaction estimates, anonymous acoustic turn evidence, depth-supported object tracking, explicit notification referents, real saved-room geometry, world/task/partner placement candidates, and point-and-pinch reading. All 16 Unity test groups pass. The new features await headset acceptance; the user elected to test the device later.** This is an experimental prerelease, not a claim of flawless recognition or empirically validated social costs.
+Download the [0.6.1 prerelease APK](https://github.com/AaronJoseph-34/notiflex/releases/tag/v0.6.1). It adds depth-fitted view positions, a short clear-interval gate to reduce visual flashes, and corrected speech/person support for Conversation. All 20 Unity test groups pass; the signed Android build has zero errors and is installed on Quest 3S. The operator reported steady small cues without a chime in the 0.6.1 retest; settled Conversation classification was not demonstrated. See the [bounded 0.6.1 record](docs/HARDWARE-TEST-0.6.1.md). The preceding [0.6.0 hardware trial](docs/HARDWARE-TEST-0.6.0.md) demonstrated real room/depth acquisition and operator-reported bare-hand reading, and exposed the issues addressed here. Recognition reliability and human interruption/engagement benefits remain research questions.
 
-Start with the [current complete method and rules](docs/CURRENT-METHOD-0.6.0.md), [0.6.0 install and device trials](docs/QUEST-ACCEPTANCE-0.6.0.md), [paper coverage](docs/PAPER-COVERAGE-IMPLEMENTATION.md), and [social calibration protocol](docs/SOCIAL-CALIBRATION.md). The original Word manual and older mode documents describe historical versions and are not the current sensing specification. No cloud AI is used; microphone processing is on-device, permission-gated, and does not save recordings or voice profiles.
+Start with the [base method and rules](docs/CURRENT-METHOD-0.6.0.md), [0.6.1 method amendment](docs/METHOD-AMENDMENT-0.6.1.md), [0.6.1 device trials](docs/QUEST-ACCEPTANCE-0.6.1.md), [paper coverage](docs/PAPER-COVERAGE-IMPLEMENTATION.md), and [social calibration protocol](docs/SOCIAL-CALIBRATION.md). The original Word manual and older mode documents describe historical versions. No cloud AI is used; microphone processing is on-device, permission-gated, and does not save recordings or voice profiles.
 
 Download the [experimental 0.4.0 Quest APK](https://github.com/AaronJoseph-34/notiflex/releases/tag/v0.4.0). Its camera permission, live local detections, focused-work estimate and visible notification passed an initial Quest 3S test. The controlled short-cue/full-card comparison also passed; broader hardware acceptance remains incomplete. See the automatic-mode record. The [0.3.1 release](https://github.com/AaronJoseph-34/notiflex/releases/tag/v0.3.1) is the prior headset-tested version for passthrough and A/trigger/B/X controls. The existing Mac simulation and original Word manual remain in [0.3.0](https://github.com/AaronJoseph-34/notiflex/releases/tag/v0.3.0).
 
@@ -14,8 +14,8 @@ The [0.5.1 test build](https://github.com/AaronJoseph-34/notiflex/releases/tag/v
 
 ## Start here
 
-- [Current 0.6.0 method, rules and bounds](docs/CURRENT-METHOD-0.6.0.md)
-- [Install and verify the new Quest build](docs/QUEST-ACCEPTANCE-0.6.0.md)
+- [Base method](docs/CURRENT-METHOD-0.6.0.md) and [0.6.1 amendment](docs/METHOD-AMENDMENT-0.6.1.md)
+- [Install and verify the new Quest build](docs/QUEST-ACCEPTANCE-0.6.1.md)
 - [Historical 0.4–0.5 automatic camera mode](docs/AUTOMATIC-MODE.md)
 - [Quest 3S capabilities and implementation boundaries](docs/PLATFORM.md)
 - [Install, controls and test scenarios](docs/INSTALL-AND-TEST.md)

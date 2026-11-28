@@ -1,0 +1,13 @@
+{
+  "UnityProject/Assets/Notiflex/Runtime/PlacementStability.cs": "ce67f63e010b6783fcd8a022fb8f514ced4cbb7ab72e89da08bebaba0371429c",
+  "UnityProject/Assets/Notiflex/Runtime/MultimodalContext.cs": "8ce0fb04ace6bb97fec0fd028b038dbac6714d344e2edb5981a24bec703b3442",
+  "UnityProject/Assets/Notiflex/Runtime/LiveSpatialEnvironment.cs": "74d7f4a07f524085f2e775512c2220d728085e57b3a6604c62c21492ba3719e7",
+  "UnityProject/Assets/Notiflex/Runtime/PlacementPolicy.cs": "11d626c47041907e99d2a42b802c0de1a286eabc16af4bd48bbc07d0c33b6ce8",
+  "UnityProject/Assets/Notiflex/Runtime/SpatialEvaluator.cs": "754e2fdebac894525f1b00032d8a8398345a7684139cc55dfa5e4d55ee4d279d",
+  "UnityProject/Assets/Notiflex/Runtime/NotiflexRuntime.cs": "e16bb651c1bdb4c962f49424f5af660ff09939e40e638f7ddd2cd924ba7b2897",
+  "UnityProject/Assets/Notiflex/Editor/PlacementStabilityTests.cs": "14ff0977f2bef20c760765a7d4f8ea44e4da33e5a96e15ce532830a34cb268e7",
+  "UnityProject/Assets/Notiflex/Editor/PlatformBuilder.cs": "268eed3d689b876f23e282b27b45c7578c07936199c9b0967e288b0efb216517",
+  "UnityProject/ProjectSettings/ProjectSettings.asset": "d682f702b802f385a9aeba26d4a6116e32a04c0d6fd125f4c7846d4cb84c9a95",
+  "UnityProject/ProjectSettings/QualitySettings.asset": "af9c196c872d94f26b5034f929b9728e94857828a1879c049570adbcc39238a7",
+  "Builds/NotiflexVR-0.6.1.apk": "95378ef4d929de3d2974223c29bbae03133e77b6726ab30671926a3dfcc7c4b6"
+}
